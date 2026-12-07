@@ -1,0 +1,159 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --cw-brand: #128c7e;
+  --cw-brand-strong: #0d6e63;
+  --cw-brand-deep: #0b4f47;
+  --cw-brand-tint: #dff1ee;
+  --cw-brand-tint-hover: #d1eae5;
+  --cw-brand-border: #b7ded7;
+
+  --cw-linen: #ece5dd;
+  --cw-canvas: #f4f0ea;
+  --cw-surface: #ffffff;
+  --cw-surface-muted: #faf8f5;
+  --cw-hairline: #e2dbd2;
+  --cw-hairline-subtle: #ece5dd;
+  --cw-hairline-strong: #d6cec3;
+
+  --cw-ink: #172220;
+  --cw-ink-secondary: #4e5b58;
+  --cw-ink-muted: #6f7c78;
+}
+
+.dark {
+  --cw-brand: #17a392;
+  --cw-brand-strong: #128c7e;
+  --cw-brand-deep: #9de5da;
+  --cw-brand-tint: #143632;
+  --cw-brand-tint-hover: #1b4540;
+  --cw-brand-border: #255a53;
+
+  --cw-linen: #0d1614;
+  --cw-canvas: #0a1110;
+  --cw-surface: #121c1a;
+  --cw-surface-muted: #182523;
+  --cw-hairline: #233330;
+  --cw-hairline-subtle: #1d2b28;
+  --cw-hairline-strong: #324642;
+
+  --cw-ink: #eaf2f0;
+  --cw-ink-secondary: #b0c2be;
+  --cw-ink-muted: #829692;
+}
+
+@theme inline {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-brand: var(--cw-brand);
+  --color-brand-strong: var(--cw-brand-strong);
+  --color-brand-deep: var(--cw-brand-deep);
+  --color-brand-tint: var(--cw-brand-tint);
+  --color-brand-tint-hover: var(--cw-brand-tint-hover);
+  --color-brand-border: var(--cw-brand-border);
+
+  --color-linen: var(--cw-linen);
+  --color-canvas: var(--cw-canvas);
+  --color-surface: var(--cw-surface);
+  --color-surface-muted: var(--cw-surface-muted);
+  --color-hairline: var(--cw-hairline);
+  --color-hairline-subtle: var(--cw-hairline-subtle);
+  --color-hairline-strong: var(--cw-hairline-strong);
+
+  --color-ink: var(--cw-ink);
+  --color-ink-secondary: var(--cw-ink-secondary);
+  --color-ink-muted: var(--cw-ink-muted);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: var(--font-sans);
+    color: var(--cw-ink);
+    background-color: var(--cw-canvas);
+  }
+
+  .dark body,
+  .dark #root {
+    letter-spacing: 0.005em;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+}
+
+/* Subtle linen weave texture honoring ChatWeb's #ece5dd chat backdrop */
+.chat-canvas-pattern {
+  background-color: #ece5dd;
+  background-image: radial-gradient(rgba(18, 140, 126, 0.055) 1px, transparent 1px),
+    radial-gradient(rgba(23, 34, 32, 0.03) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+}
+
+.dark .chat-canvas-pattern {
+  background-color: #0d1614;
+  background-image: radial-gradient(rgba(45, 212, 191, 0.06) 1px, transparent 1px),
+    radial-gradient(rgba(234, 242, 240, 0.025) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+}
+
+/* Refined thin scrollbars for message list and sidebar */
+.scroll-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(23, 34, 32, 0.16) transparent;
+}
+.scroll-quiet::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scroll-quiet::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-quiet::-webkit-scrollbar-thumb {
+  background-color: rgba(23, 34, 32, 0.16);
+  border-radius: 3px;
+}
+.scroll-quiet::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(23, 34, 32, 0.28);
+}
+
+.dark .scroll-quiet {
+  scrollbar-color: rgba(234, 242, 240, 0.18) transparent;
+}
+.dark .scroll-quiet::-webkit-scrollbar-thumb {
+  background-color: rgba(234, 242, 240, 0.18);
+}
+.dark .scroll-quiet::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(234, 242, 240, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

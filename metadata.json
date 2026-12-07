@@ -1,0 +1,6 @@
+{
+  "name": "ChatWeb",
+  "description": "Private real-time web messaging with unique user IDs, direct messages, private groups, voice and video calls, status stories, and AI assistance.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

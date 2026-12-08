@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle2, Eye, EyeOff, Moon, Sun } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Eye, EyeOff, Moon, Sun, Terminal } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { api, ApiError } from '../lib/api';
@@ -9,8 +9,10 @@ import {
   type GoogleAuthTokens,
 } from '../lib/googleAuth';
 import type { UserSelf } from '../types';
+import { MatrixRainCanvas } from './MatrixRainCanvas';
 
 const BACKDROP_URL = '/src/assets/images/auth_studio_backdrop_1796538949706.jpg';
+const HACK_BACKDROP_URL = '/assets/aistudio/IMG_0418_f02db0f6.jpeg';
 
 interface AuthViewProps {
   hasUsers: boolean | null;
@@ -18,7 +20,7 @@ interface AuthViewProps {
   ownerRecoveryConfigured?: boolean;
   googleAuthEnabled?: boolean;
   notice?: string | null;
-  theme: 'light' | 'dark';
+  theme: 'light' | 'dark' | 'neon';
   onToggleTheme: () => void;
   onAuthenticated: (token: string, user: UserSelf) => void;
 }
@@ -392,12 +394,20 @@ export function AuthView({
 
   return (
     <div className="min-h-dvh w-full flex flex-col lg:flex-row bg-surface-muted">
-      {/* Left architectural editorial panel */}
-      <aside className="relative lg:w-[46%] xl:w-[48%] min-h-[260px] lg:min-h-dvh overflow-hidden bg-[#0f4c45] flex flex-col justify-between p-8 sm:p-12 lg:p-14 shrink-0">
+      {/* Left architectural editorial / hacking theme panel */}
+      <aside
+        className={`relative lg:w-[46%] xl:w-[48%] min-h-[280px] lg:min-h-dvh overflow-hidden flex flex-col justify-between p-8 sm:p-12 lg:p-14 shrink-0 ${
+          theme === 'neon' ? 'bg-[#040908] border-b lg:border-b-0 lg:border-r border-[#00ffcc]/25' : 'bg-[#0f4c45]'
+        }`}
+      >
         {!imageFailed ? (
           <img
-            src={BACKDROP_URL}
-            alt="Sunlit travertine wall beside deep teal ceramic courtyard tiles"
+            src={theme === 'neon' ? HACK_BACKDROP_URL : BACKDROP_URL}
+            alt={
+              theme === 'neon'
+                ? 'CyberKing dark digital neon backdrop'
+                : 'Sunlit travertine wall beside deep teal ceramic courtyard tiles'
+            }
             referrerPolicy="no-referrer"
             onError={() => setImageFailed(true)}
             className="absolute inset-0 w-full h-full object-cover object-center"
@@ -405,38 +415,69 @@ export function AuthView({
         ) : (
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-br from-[#0f5c53] via-[#128c7e] to-[#0b3934]"
+            className={`absolute inset-0 ${
+              theme === 'neon'
+                ? 'bg-gradient-to-br from-[#020706] via-[#061815] to-[#020506]'
+                : 'bg-gradient-to-br from-[#0f5c53] via-[#128c7e] to-[#0b3934]'
+            }`}
           />
         )}
 
-        {/* Measured scrim for crisp WCAG AA legibility over sunlit photo */}
+        {/* Measured scrim for crisp WCAG AA legibility */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#092824]/92 via-[#092824]/48 to-[#092824]/38"
+          className={`absolute inset-0 ${
+            theme === 'neon'
+              ? 'bg-gradient-to-t from-black/88 via-black/62 to-black/52'
+              : 'bg-gradient-to-t from-[#092824]/92 via-[#092824]/48 to-[#092824]/38'
+          }`}
         />
+
+        {theme === 'neon' && <MatrixRainCanvas opacityClass="opacity-55" />}
 
         <div className="relative z-10 flex items-center gap-2.5 text-white">
           <img
             src="/assets/aistudio/IMG_0239_83a4d31c.jpeg"
             alt="CyberKing"
-            className="w-9 h-9 rounded-lg object-cover border border-white/25 shrink-0"
+            className={`w-9 h-9 rounded-lg object-cover shrink-0 ${
+              theme === 'neon' ? 'border border-[#00ffcc]/60' : 'border border-white/25'
+            }`}
           />
-          <span className="font-display text-xl font-bold tracking-tight whitespace-nowrap">
+          <span
+            className={`font-display text-xl font-bold tracking-tight whitespace-nowrap ${
+              theme === 'neon' ? 'neon-text-glow' : ''
+            }`}
+          >
             CyberKing
           </span>
         </div>
 
-        <div className="relative z-10 max-w-md mt-12 lg:mt-0">
+        <div className="relative z-10 max-w-md mt-10 lg:mt-0">
           <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] leading-[1.08] font-bold text-white tracking-tight text-balance">
             Private messaging, ready when you sign up.
           </h1>
           <p className="mt-4 text-[15px] leading-relaxed text-white/85">
-            Every account claims a unique <span className="font-mono text-white">@user_id</span>{' '}
-            with instant access to private chats and groups after sign-up. The first member becomes
-            administrator.
+            Every account claims a unique{' '}
+            <span className={`font-mono ${theme === 'neon' ? 'text-[#00ffcc]' : 'text-white'}`}>
+              @user_id
+            </span>{' '}
+            with instant access to private chats, voice replies, and groups.
           </p>
 
-          <dl className="mt-8 pt-6 border-t border-white/20 grid grid-cols-3 gap-4 text-white/90">
+          {theme === 'neon' && (
+            <div
+              aria-hidden="true"
+              className="mt-7 neon-chat-bar px-5 py-3 text-center font-mono text-sm neon-text-glow"
+            >
+              Neon Chat
+            </div>
+          )}
+
+          <dl
+            className={`mt-8 pt-6 border-t grid grid-cols-3 gap-4 text-white/90 ${
+              theme === 'neon' ? 'border-[#00ffcc]/25' : 'border-white/20'
+            }`}
+          >
             <div>
               <dt className="text-xs text-white/65">Identity</dt>
               <dd className="mt-1 text-sm font-medium font-mono">@handle</dd>
@@ -459,12 +500,34 @@ export function AuthView({
           <button
             type="button"
             onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="h-9 px-3 rounded-lg border border-hairline-strong bg-surface hover:bg-canvas text-ink-secondary hover:text-ink text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+            aria-label={
+              theme === 'neon'
+                ? 'Switch to dark mode'
+                : theme === 'dark'
+                  ? 'Switch to light mode'
+                  : 'Switch to Neon Matrix mode'
+            }
+            title={
+              theme === 'neon'
+                ? 'Neon Matrix · Click for Dark'
+                : theme === 'dark'
+                  ? 'Dark · Click for Light'
+                  : 'Light · Click for Neon Matrix'
+            }
+            className={`h-9 px-3 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+              theme === 'neon'
+                ? 'border-[#00ffcc]/45 bg-[#121212] text-[#00ffcc] hover:bg-[#00ffcc]/10'
+                : 'border-hairline-strong bg-surface hover:bg-canvas text-ink-secondary hover:text-ink'
+            }`}
           >
-            {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-            <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+            {theme === 'neon' ? (
+              <Terminal className="w-3.5 h-3.5" />
+            ) : theme === 'dark' ? (
+              <Sun className="w-3.5 h-3.5" />
+            ) : (
+              <Moon className="w-3.5 h-3.5" />
+            )}
+            <span>{theme === 'neon' ? 'Neon' : theme === 'dark' ? 'Dark' : 'Light'}</span>
           </button>
         </div>
         <div className="w-full max-w-[420px] mx-auto">

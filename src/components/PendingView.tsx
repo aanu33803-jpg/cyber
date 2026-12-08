@@ -1,4 +1,4 @@
-import { Clock, LogOut, Moon, RefreshCw, Sun } from 'lucide-react';
+import { Clock, LogOut, Moon, RefreshCw, Sun, Terminal } from 'lucide-react';
 import { useState } from 'react';
 import { formatFullDate } from '../lib/format';
 import type { UserSelf } from '../types';
@@ -6,7 +6,7 @@ import type { UserSelf } from '../types';
 interface PendingViewProps {
   user: UserSelf;
   wsConnected: boolean;
-  theme: 'light' | 'dark';
+  theme: 'light' | 'dark' | 'neon';
   onToggleTheme: () => void;
   onRefresh: () => Promise<void>;
   onLogout: () => Promise<void>;
@@ -51,11 +51,33 @@ export function PendingView({
           <button
             type="button"
             onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="w-9 h-9 rounded-lg border border-hairline-strong bg-surface hover:bg-surface-muted text-ink-secondary hover:text-ink inline-flex items-center justify-center transition-colors shrink-0"
+            aria-label={
+              theme === 'neon'
+                ? 'Switch to dark mode'
+                : theme === 'dark'
+                  ? 'Switch to light mode'
+                  : 'Switch to Neon Matrix mode'
+            }
+            title={
+              theme === 'neon'
+                ? 'Neon Matrix · Click for Dark'
+                : theme === 'dark'
+                  ? 'Dark · Click for Light'
+                  : 'Light · Click for Neon Matrix'
+            }
+            className={`w-9 h-9 rounded-lg border inline-flex items-center justify-center transition-colors shrink-0 ${
+              theme === 'neon'
+                ? 'border-[#00ffcc]/45 bg-[#121212] text-[#00ffcc] hover:bg-[#00ffcc]/10'
+                : 'border-hairline-strong bg-surface hover:bg-surface-muted text-ink-secondary hover:text-ink'
+            }`}
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            {theme === 'neon' ? (
+              <Terminal className="w-4 h-4" />
+            ) : theme === 'dark' ? (
+              <Sun className="w-4 h-4" />
+            ) : (
+              <Moon className="w-4 h-4" />
+            )}
           </button>
           <button
             type="button"

@@ -11,22 +11,19 @@ import { api, ApiError } from './lib/api';
 import { clearGoogleSession } from './lib/googleAuth';
 import type { ServerWsEvent, UserSelf } from './types';
 
-export type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'light' | 'dark' | 'neon';
 
-const THEME_STORAGE_KEY = 'chatweb_theme';
+const THEME_STORAGE_KEY = 'cyberking_theme_v2';
 const INVITE_CODE_PATTERN = /^[A-Za-z0-9_-]{16,48}$/;
 
 function readInitialTheme(): ThemeMode {
   try {
     const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'dark' || saved === 'light') return saved;
+    if (saved === 'neon' || saved === 'dark' || saved === 'light') return saved;
   } catch {
     // Ignore storage access errors in restricted iframes
   }
-  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
-    return 'dark';
-  }
-  return 'light';
+  return 'neon';
 }
 
 function readInitialInviteCode(): string | null {
@@ -57,11 +54,13 @@ export default function App() {
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const listenersRef = useRef<Set<(event: ServerWsEvent) => void>>(new Set());
 
-  // Sync Tailwind v4 `.dark` class and native color-scheme on <html>
+  // Sync Tailwind v4 `.dark` and `.theme-neon` classes and native color-scheme on <html>
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.toggle('dark', theme === 'dark');
-    root.style.colorScheme = theme;
+    const isDarkSurface = theme === 'dark' || theme === 'neon';
+    root.classList.toggle('dark', isDarkSurface);
+    root.classList.toggle('theme-neon', theme === 'neon');
+    root.style.colorScheme = isDarkSurface ? 'dark' : 'light';
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
@@ -70,7 +69,11 @@ export default function App() {
   }, [theme]);
 
   const handleToggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    setTheme((prev) => (prev === 'neon' ? 'dark' : prev === 'dark' ? 'light' : 'neon'));
+  }, []);
+
+  const handleSetTheme = useCallback((next: ThemeMode) => {
+    setTheme(next);
   }, []);
 
   const handleClearPendingInvite = useCallback(() => {
@@ -314,6 +317,7 @@ export default function App() {
       user={user}
       theme={theme}
       onToggleTheme={handleToggleTheme}
+      onSetTheme={handleSetTheme}
       pendingInviteCode={pendingInviteCode}
       onClearPendingInvite={handleClearPendingInvite}
       subscribeWs={subscribeWs}

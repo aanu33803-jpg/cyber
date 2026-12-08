@@ -20,6 +20,7 @@ import {
   Plus,
   ShieldCheck,
   Sun,
+  Terminal,
   Trash2,
   Users,
   Volume2,
@@ -54,11 +55,11 @@ interface ProfileTabViewProps {
   token: string;
   user: UserSelf;
   wsConnected: boolean;
-  theme: 'light' | 'dark';
+  theme: 'light' | 'dark' | 'neon';
   myStatusGroup: StatusGroup | null;
   hasGroups: boolean;
   adminAlertCount: number;
-  onSetTheme: (next: 'light' | 'dark') => void;
+  onSetTheme: (next: 'light' | 'dark' | 'neon') => void;
   onOpenAutoReply: () => void;
   onOpenSecurity: () => void;
   onOpenAdmin: () => void;
@@ -970,50 +971,95 @@ export function ProfileTabView({
               Choose how CyberKing looks on this device.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3">
             <button
               type="button"
-              onClick={() => onSetTheme('light')}
+              onClick={() => onSetTheme('neon')}
               className={`rounded-xl border p-3 text-left transition-colors ${
-                theme === 'light'
-                  ? 'border-brand ring-1 ring-brand bg-brand-tint/40'
+                theme === 'neon'
+                  ? 'border-[#00ffcc] ring-1 ring-[#00ffcc] bg-[#071f1b]'
                   : 'border-hairline-strong bg-surface hover:bg-surface-muted'
               }`}
             >
-              <div className="h-16 rounded-lg bg-[#efeae2] border border-[#dad5cc] p-2 flex flex-col justify-between">
-                <div className="w-3/5 h-3 rounded bg-white shadow-xs" />
-                <div className="w-2/3 h-3 rounded bg-[#d9fdd3] self-end shadow-xs" />
+              <div className="relative h-20 rounded-lg bg-[#05080a] border border-[#00ffcc]/40 p-2.5 flex flex-col justify-between overflow-hidden">
+                <img
+                  src="/assets/aistudio/IMG_0418_f02db0f6.jpeg"
+                  alt=""
+                  aria-hidden="true"
+                  referrerPolicy="no-referrer"
+                  className="absolute inset-0 w-full h-full object-cover object-center opacity-45"
+                />
+                <div
+                  aria-hidden="true"
+                  className="relative z-10 font-mono text-[8px] tracking-widest text-[#00ffcc]/65 truncate"
+                >
+                  01A9 10F4 00FF C109 0101 8E0A 1100
+                </div>
+                <div className="relative z-10 flex items-center justify-between gap-2">
+                  <div className="w-2/5 h-2.5 rounded bg-[#121212] border border-[#00ffcc]/30" />
+                  <div className="w-2/5 h-2.5 rounded bg-[#07241f] border border-[#00ffcc]/55" />
+                </div>
+                <div className="relative z-10 h-5 rounded-full bg-[#121212] border border-[#00ffcc] shadow-[0_0_10px_rgba(0,255,204,0.55)] flex items-center justify-center font-mono text-[9px] text-[#00ffcc]">
+                  Neon Chat Bar
+                </div>
               </div>
               <div className="mt-2.5 flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-sm font-medium text-ink">
-                  <Sun className="w-4 h-4" />
-                  Light
+                  <Terminal className="w-4 h-4 text-[#00ffcc]" />
+                  Neon Matrix
                 </span>
-                {theme === 'light' && <Check className="w-4 h-4 text-brand-deep" />}
+                {theme === 'neon' && <Check className="w-4 h-4 text-[#00ffcc]" />}
               </div>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                Dark hacking backdrop, falling Matrix code rain, and glowing neon chat bar.
+              </p>
             </button>
 
-            <button
-              type="button"
-              onClick={() => onSetTheme('dark')}
-              className={`rounded-xl border p-3 text-left transition-colors ${
-                theme === 'dark'
-                  ? 'border-brand ring-1 ring-brand bg-brand-tint/40'
-                  : 'border-hairline-strong bg-surface hover:bg-surface-muted'
-              }`}
-            >
-              <div className="h-16 rounded-lg bg-[#0b141a] border border-[#223139] p-2 flex flex-col justify-between">
-                <div className="w-3/5 h-3 rounded bg-[#202c33]" />
-                <div className="w-2/3 h-3 rounded bg-[#005c4b] self-end" />
-              </div>
-              <div className="mt-2.5 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-ink">
-                  <Moon className="w-4 h-4" />
-                  Dark
-                </span>
-                {theme === 'dark' && <Check className="w-4 h-4 text-brand-deep" />}
-              </div>
-            </button>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => onSetTheme('dark')}
+                className={`rounded-xl border p-3 text-left transition-colors ${
+                  theme === 'dark'
+                    ? 'border-brand ring-1 ring-brand bg-brand-tint/40'
+                    : 'border-hairline-strong bg-surface hover:bg-surface-muted'
+                }`}
+              >
+                <div className="h-16 rounded-lg bg-[#0b141a] border border-[#223139] p-2 flex flex-col justify-between">
+                  <div className="w-3/5 h-3 rounded bg-[#202c33]" />
+                  <div className="w-2/3 h-3 rounded bg-[#005c4b] self-end" />
+                </div>
+                <div className="mt-2.5 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-medium text-ink">
+                    <Moon className="w-4 h-4" />
+                    Dark
+                  </span>
+                  {theme === 'dark' && <Check className="w-4 h-4 text-brand-deep" />}
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onSetTheme('light')}
+                className={`rounded-xl border p-3 text-left transition-colors ${
+                  theme === 'light'
+                    ? 'border-brand ring-1 ring-brand bg-brand-tint/40'
+                    : 'border-hairline-strong bg-surface hover:bg-surface-muted'
+                }`}
+              >
+                <div className="h-16 rounded-lg bg-[#efeae2] border border-[#dad5cc] p-2 flex flex-col justify-between">
+                  <div className="w-3/5 h-3 rounded bg-white shadow-xs" />
+                  <div className="w-2/3 h-3 rounded bg-[#d9fdd3] self-end shadow-xs" />
+                </div>
+                <div className="mt-2.5 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-medium text-ink">
+                    <Sun className="w-4 h-4" />
+                    Light
+                  </span>
+                  {theme === 'light' && <Check className="w-4 h-4 text-brand-deep" />}
+                </div>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1129,7 +1175,9 @@ export function ProfileTabView({
     {
       key: 'appearance',
       label: 'Appearance',
-      subtitle: `Theme: ${theme === 'dark' ? 'Dark' : 'Light'}`,
+      subtitle: `Theme: ${
+        theme === 'neon' ? 'Neon Matrix' : theme === 'dark' ? 'Dark' : 'Light'
+      }`,
       icon: Palette,
     },
     {

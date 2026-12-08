@@ -3,6 +3,8 @@ export interface WallpaperPreset {
   label: string;
   kind: 'pattern' | 'photo';
   isDark: boolean;
+  /** Render animated Matrix code rain overlay on top of the dark scrim */
+  matrixRain?: boolean;
   /** Tailwind background classes for canvas or fallback when photo fails */
   surfaceClass: string;
   /** Optional subtle contrast scrim over image wallpapers */
@@ -18,6 +20,16 @@ export const WALLPAPER_PRESETS: readonly WallpaperPreset[] = [
     kind: 'pattern',
     isDark: false,
     surfaceClass: 'chat-canvas-pattern',
+  },
+  {
+    id: 'matrix',
+    label: 'Neon Matrix',
+    kind: 'photo',
+    isDark: true,
+    matrixRain: true,
+    surfaceClass: 'bg-[#040908]',
+    scrimClass: 'bg-black/60',
+    imageUrl: '/assets/aistudio/IMG_0418_f02db0f6.jpeg',
   },
   {
     id: 'sage',

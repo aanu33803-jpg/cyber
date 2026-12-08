@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant neon (&:where(.theme-neon, .theme-neon *));
 
 :root {
   --cw-brand: #128c7e;
@@ -20,6 +21,7 @@
   --cw-ink: #172220;
   --cw-ink-secondary: #4e5b58;
   --cw-ink-muted: #6f7c78;
+  --cw-neon: #00ffcc;
 }
 
 .dark {
@@ -41,6 +43,30 @@
   --cw-ink: #eaf2f0;
   --cw-ink-secondary: #b0c2be;
   --cw-ink-muted: #829692;
+  --cw-neon: #00ffcc;
+}
+
+/* Hacking / Neon Matrix theme (layered alongside .dark for consistent contrast) */
+.theme-neon {
+  --cw-brand: #0c7e6a;
+  --cw-brand-strong: #096656;
+  --cw-brand-deep: #00ffcc;
+  --cw-brand-tint: #092622;
+  --cw-brand-tint-hover: #0e3630;
+  --cw-brand-border: rgba(0, 255, 204, 0.38);
+
+  --cw-linen: #05080a;
+  --cw-canvas: #060a0c;
+  --cw-surface: #0b1012;
+  --cw-surface-muted: #121212;
+  --cw-hairline: rgba(0, 255, 204, 0.16);
+  --cw-hairline-subtle: rgba(0, 255, 204, 0.09);
+  --cw-hairline-strong: rgba(0, 255, 204, 0.34);
+
+  --cw-ink: #e8fff9;
+  --cw-ink-secondary: #98dcd0;
+  --cw-ink-muted: #659e94;
+  --cw-neon: #00ffcc;
 }
 
 @theme inline {
@@ -54,6 +80,7 @@
   --color-brand-tint: var(--cw-brand-tint);
   --color-brand-tint-hover: var(--cw-brand-tint-hover);
   --color-brand-border: var(--cw-brand-border);
+  --color-neon: var(--cw-neon);
 
   --color-linen: var(--cw-linen);
   --color-canvas: var(--cw-canvas);
@@ -117,6 +144,77 @@
   background-position: 0 0, 12px 12px;
 }
 
+.theme-neon .chat-canvas-pattern {
+  background-color: #05080a;
+  background-image: radial-gradient(rgba(0, 255, 204, 0.09) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(0, 255, 204, 0.03) 0%, transparent 45%, rgba(0, 255, 204, 0.04) 100%);
+  background-size: 22px 22px, 100% 100%;
+  background-position: 0 0, 0 0;
+}
+
+/* Neon glowing chat bar honoring the #121212 / #00ffcc cyber aesthetic */
+.theme-neon .neon-chat-bar {
+  background-color: #121212;
+  border: 2px solid #00ffcc;
+  border-radius: 30px;
+  box-shadow: 0 0 14px rgba(0, 255, 204, 0.55), 0 0 28px rgba(0, 255, 204, 0.25);
+  transition: box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease;
+}
+
+.theme-neon .neon-chat-bar:focus-within {
+  box-shadow: 0 0 16px rgba(0, 255, 204, 0.85), 0 0 34px rgba(0, 255, 204, 0.42);
+}
+
+.theme-neon .neon-chat-input {
+  color: #00ffcc;
+  text-shadow: 0 0 8px rgba(0, 255, 204, 0.42);
+  caret-color: #00ffcc;
+}
+
+.theme-neon .neon-chat-input::placeholder {
+  color: rgba(0, 255, 204, 0.52);
+  text-shadow: none;
+}
+
+.theme-neon .neon-text-glow {
+  color: #00ffcc;
+  text-shadow: 0 0 8px rgba(0, 255, 204, 0.55);
+}
+
+.theme-neon .neon-send-btn {
+  background-color: #00ffcc;
+  color: #051814;
+  box-shadow: 0 0 12px rgba(0, 255, 204, 0.45);
+}
+
+.theme-neon .neon-send-btn:hover:not(:disabled) {
+  background-color: #38ffd7;
+  box-shadow: 0 0 18px rgba(0, 255, 204, 0.72);
+}
+
+.theme-neon .neon-send-btn:disabled {
+  background-color: rgba(0, 255, 204, 0.16);
+  color: rgba(0, 255, 204, 0.52);
+  box-shadow: none;
+}
+
+.theme-neon .neon-bubble-out {
+  background-color: rgba(7, 36, 31, 0.9);
+  border-color: rgba(0, 255, 204, 0.45);
+  box-shadow: 0 0 12px rgba(0, 255, 204, 0.1);
+  backdrop-filter: blur(8px);
+}
+
+.theme-neon .neon-bubble-in {
+  background-color: rgba(16, 20, 22, 0.9);
+  border-color: rgba(0, 255, 204, 0.18);
+  backdrop-filter: blur(8px);
+}
+
+.theme-neon .neon-panel-glow {
+  box-shadow: 0 0 22px rgba(0, 255, 204, 0.12);
+}
+
 /* Refined thin scrollbars for message list and sidebar */
 .scroll-quiet {
   scrollbar-width: thin;
@@ -145,6 +243,16 @@
 }
 .dark .scroll-quiet::-webkit-scrollbar-thumb:hover {
   background-color: rgba(234, 242, 240, 0.3);
+}
+
+.theme-neon .scroll-quiet {
+  scrollbar-color: rgba(0, 255, 204, 0.28) transparent;
+}
+.theme-neon .scroll-quiet::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 255, 204, 0.28);
+}
+.theme-neon .scroll-quiet::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 255, 204, 0.48);
 }
 
 @media (prefers-reduced-motion: reduce) {

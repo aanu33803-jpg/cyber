@@ -112,6 +112,7 @@ interface ChatThreadProps {
   activeStatusGroup?: StatusGroup | null;
   onViewStatus?: () => void;
   onPostGroupStatus?: () => void;
+  neonTheme?: boolean;
 }
 
 const MAX_MESSAGE_LEN = 2000;
@@ -201,6 +202,7 @@ export function ChatThread({
   activeStatusGroup,
   onViewStatus,
   onPostGroupStatus,
+  neonTheme = false,
 }: ChatThreadProps) {
   const [draft, setDraft] = useState('');
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
@@ -1072,7 +1074,7 @@ export function ChatThread({
   );
   const canModerateRoom =
     conversation.type !== 'dm' && (currentUser.isAdmin || isGroupCreator || isGroupAdminMember);
-  const darkWallpaper = isWallpaperDark(conversation.wallpaper);
+  const darkWallpaper = isWallpaperDark(conversation.wallpaper, neonTheme);
   const isPeerOfflineDm =
     conversation.type === 'dm' &&
     conversation.peer !== null &&
@@ -1430,7 +1432,12 @@ export function ChatThread({
 
       {/* Messages Canvas with customizable background wallpaper */}
       <div className="relative flex-1 min-h-0 flex flex-col overflow-hidden">
-        <WallpaperBackdrop wallpaper={conversation.wallpaper} token={token} variant="chat" />
+        <WallpaperBackdrop
+          wallpaper={conversation.wallpaper}
+          token={token}
+          variant="chat"
+          neonTheme={neonTheme}
+        />
         <div
           ref={listRef}
           className="relative z-10 flex-1 overflow-y-auto scroll-quiet px-4 sm:px-8 py-6"
@@ -1754,8 +1761,8 @@ export function ChatThread({
                               msg.isAutoReply
                                 ? 'bg-[#f8f5ef] dark:bg-[#232018] border-[#dbd2c5] dark:border-[#3e3727] text-[#283330] dark:text-[#ece5d5]'
                                 : isOwn
-                                  ? 'bg-brand-tint dark:bg-[#12453e] border-[#bfdfd9] dark:border-[#1e645b] text-[#112926] dark:text-[#e9f7f4]'
-                                  : 'bg-surface border-hairline text-ink'
+                                  ? 'bg-brand-tint dark:bg-[#12453e] neon-bubble-out border-[#bfdfd9] dark:border-[#1e645b] text-[#112926] dark:text-[#e9f7f4]'
+                                  : 'bg-surface neon-bubble-in border-hairline text-ink'
                             }`}
                           >
                             {msg.replyTo && (
@@ -1946,7 +1953,13 @@ export function ChatThread({
       </div>
 
       {/* Composer Footer */}
-      <footer className="bg-surface border-t border-hairline px-4 sm:px-6 py-3 shrink-0">
+      <footer
+        className={`px-4 sm:px-6 shrink-0 ${
+          neonTheme
+            ? 'bg-[#05080a]/92 backdrop-blur-md border-t border-[#00ffcc]/20 py-3.5 sm:py-4'
+            : 'bg-surface border-t border-hairline py-3'
+        }`}
+      >
         <div className="max-w-3xl mx-auto">
           {typingText && (
             <div className="mb-2 text-xs text-brand-deep font-medium" aria-live="polite">
@@ -2239,117 +2252,141 @@ export function ChatThread({
             </div>
           ) : (
             /* Mode C: Standard Text + Inline Voice Controls with @mention autocomplete */
-            <div className="flex items-end gap-2">
-              <div className="flex-1 relative">
-                {mentionQuery && mentionCandidates.length > 0 && (
-                  <div
-                    role="listbox"
-                    aria-label="Mention a member"
-                    className="absolute left-0 right-0 bottom-full mb-1.5 z-30 bg-surface border border-hairline-strong rounded-xl shadow-lg overflow-hidden py-1"
-                  >
-                    {mentionCandidates.map((cand, idx) => {
-                      const active = idx === mentionIndex;
-                      return (
-                        <button
-                          key={cand.uid}
-                          type="button"
-                          role="option"
-                          aria-selected={active}
-                          onMouseDown={(ev) => {
-                            ev.preventDefault();
-                            insertMention(cand.userId);
-                          }}
-                          onMouseEnter={() => setMentionIndex(idx)}
-                          className={`w-full px-3 py-2 flex items-center gap-2.5 text-left transition-colors ${
-                            active ? 'bg-brand-tint/80 text-ink' : 'hover:bg-surface-muted text-ink'
-                          }`}
-                        >
-                          <Avatar
-                            seed={cand.uid}
-                            label={cand.displayName}
-                            size="sm"
-                            kind={cand.isBot ? 'bot' : 'user'}
-                            avatarFile={cand.avatarFile}
-                            token={token}
-                            online={cand.online}
-                          />
-                          <div className="min-w-0 flex-1">
-                            <div className="text-sm font-medium truncate">
-                              {cand.displayName}
-                            </div>
-                            <div className="text-xs font-mono text-ink-muted truncate">
-                              @{cand.userId}
-                              {cand.isBot
-                                ? conversation.type !== 'dm'
-                                  ? ' · Bot · Group Admin'
-                                  : ' · AI Bot'
-                                : cand.isGroupAdmin
-                                  ? ' · Group Admin'
-                                  : ''}
-                            </div>
+            <div className="relative">
+              {mentionQuery && mentionCandidates.length > 0 && (
+                <div
+                  role="listbox"
+                  aria-label="Mention a member"
+                  className="absolute left-0 right-0 bottom-full mb-2 z-30 bg-surface border border-hairline-strong rounded-xl shadow-lg overflow-hidden py-1"
+                >
+                  {mentionCandidates.map((cand, idx) => {
+                    const active = idx === mentionIndex;
+                    return (
+                      <button
+                        key={cand.uid}
+                        type="button"
+                        role="option"
+                        aria-selected={active}
+                        onMouseDown={(ev) => {
+                          ev.preventDefault();
+                          insertMention(cand.userId);
+                        }}
+                        onMouseEnter={() => setMentionIndex(idx)}
+                        className={`w-full px-3 py-2 flex items-center gap-2.5 text-left transition-colors ${
+                          active ? 'bg-brand-tint/80 text-ink' : 'hover:bg-surface-muted text-ink'
+                        }`}
+                      >
+                        <Avatar
+                          seed={cand.uid}
+                          label={cand.displayName}
+                          size="sm"
+                          kind={cand.isBot ? 'bot' : 'user'}
+                          avatarFile={cand.avatarFile}
+                          token={token}
+                          online={cand.online}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-sm font-medium truncate">
+                            {cand.displayName}
                           </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-                <textarea
-                  ref={textareaRef}
-                  rows={1}
-                  value={draft}
-                  maxLength={MAX_MESSAGE_LEN}
-                  onChange={(e) => {
-                    const nextVal = e.target.value;
-                    setDraft(nextVal);
-                    detectMention(nextVal, e.target.selectionStart);
-                    if (nextVal.trim()) {
-                      notifyTyping();
-                    } else {
-                      stopTypingNow();
-                    }
-                  }}
-                  onClick={(e) =>
-                    detectMention(e.currentTarget.value, e.currentTarget.selectionStart)
-                  }
-                  onKeyUp={(e) => {
-                    if (
-                      e.key === 'ArrowLeft' ||
-                      e.key === 'ArrowRight' ||
-                      e.key === 'Home' ||
-                      e.key === 'End'
-                    ) {
-                      detectMention(e.currentTarget.value, e.currentTarget.selectionStart);
-                    }
-                  }}
-                  onBlur={() => {
-                    setTimeout(() => setMentionQuery(null), 120);
-                  }}
-                  onKeyDown={handleKeyDown}
-                  placeholder={
-                    isBotDm
-                      ? conversation.botChatEnabled
-                        ? 'Message Mia in English or Malayalam...'
-                        : 'Mia is paused — toggle Bot on above to resume...'
-                      : conversation.type === 'dm'
-                        ? conversation.botChatEnabled
-                          ? `Message ${headerTitle} — Mia active (EN / മലയാളം)...`
-                          : `Message ${headerTitle}...`
-                        : conversation.hasBot && conversation.botChatEnabled
-                          ? `Message ${headerTitle} — Mia active, @ to mention...`
-                          : `Message ${headerTitle} — type @ to mention...`
-                  }
-                  aria-label={`Message ${headerTitle}`}
-                  className="w-full min-h-[44px] max-h-[148px] py-2.5 px-3.5 rounded-lg bg-surface-muted border border-hairline-strong text-[15px] text-ink placeholder:text-ink-muted resize-none focus:outline-none focus:bg-surface focus:border-brand focus:ring-2 focus:ring-brand/20 transition-colors leading-relaxed"
-                />
-                {draft.length > 1600 && (
-                  <span className="absolute right-2.5 bottom-1.5 text-[10px] font-mono tabular-nums text-ink-muted">
-                    {draft.length}/{MAX_MESSAGE_LEN}
-                  </span>
-                )}
-              </div>
+                          <div className="text-xs font-mono text-ink-muted truncate">
+                            @{cand.userId}
+                            {cand.isBot
+                              ? conversation.type !== 'dm'
+                                ? ' · Bot · Group Admin'
+                                : ' · AI Bot'
+                              : cand.isGroupAdmin
+                                ? ' · Group Admin'
+                                : ''}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
-              {!editingMsg && (
-                <>
+              <div
+                className={
+                  neonTheme
+                    ? 'neon-chat-bar flex items-end gap-1.5 px-2.5 py-1.5'
+                    : 'flex items-end gap-2'
+                }
+              >
+                {!editingMsg && neonTheme && (
+                  <button
+                    type="button"
+                    disabled={sending}
+                    onClick={() => galleryInputRef.current?.click()}
+                    aria-label="Send photo or video from gallery"
+                    title="Send photo or video"
+                    className="h-10 w-10 rounded-full text-[#00ffcc]/80 hover:text-[#00ffcc] hover:bg-[#00ffcc]/12 disabled:opacity-45 inline-flex items-center justify-center transition-colors shrink-0"
+                  >
+                    <ImagePlus className="w-[18px] h-[18px]" />
+                  </button>
+                )}
+
+                <div className="flex-1 relative min-w-0">
+                  <textarea
+                    ref={textareaRef}
+                    rows={1}
+                    value={draft}
+                    maxLength={MAX_MESSAGE_LEN}
+                    onChange={(e) => {
+                      const nextVal = e.target.value;
+                      setDraft(nextVal);
+                      detectMention(nextVal, e.target.selectionStart);
+                      if (nextVal.trim()) {
+                        notifyTyping();
+                      } else {
+                        stopTypingNow();
+                      }
+                    }}
+                    onClick={(e) =>
+                      detectMention(e.currentTarget.value, e.currentTarget.selectionStart)
+                    }
+                    onKeyUp={(e) => {
+                      if (
+                        e.key === 'ArrowLeft' ||
+                        e.key === 'ArrowRight' ||
+                        e.key === 'Home' ||
+                        e.key === 'End'
+                      ) {
+                        detectMention(e.currentTarget.value, e.currentTarget.selectionStart);
+                      }
+                    }}
+                    onBlur={() => {
+                      setTimeout(() => setMentionQuery(null), 120);
+                    }}
+                    onKeyDown={handleKeyDown}
+                    placeholder={
+                      isBotDm
+                        ? conversation.botChatEnabled
+                          ? 'Message Mia in English or Malayalam...'
+                          : 'Mia is paused — toggle Bot on above to resume...'
+                        : conversation.type === 'dm'
+                          ? conversation.botChatEnabled
+                            ? `Message ${headerTitle} — Mia active (EN / മലയാളം)...`
+                            : `Message ${headerTitle}...`
+                          : conversation.hasBot && conversation.botChatEnabled
+                            ? `Message ${headerTitle} — Mia active, @ to mention...`
+                            : `Message ${headerTitle} — type @ to mention...`
+                    }
+                    aria-label={`Message ${headerTitle}`}
+                    className={
+                      neonTheme
+                        ? 'neon-chat-input w-full min-h-[40px] max-h-[140px] py-2 px-2.5 bg-transparent border-0 font-mono text-[14.5px] resize-none focus:outline-none leading-relaxed'
+                        : 'w-full min-h-[44px] max-h-[148px] py-2.5 px-3.5 rounded-lg bg-surface-muted border border-hairline-strong text-[15px] text-ink placeholder:text-ink-muted resize-none focus:outline-none focus:bg-surface focus:border-brand focus:ring-2 focus:ring-brand/20 transition-colors leading-relaxed'
+                    }
+                  />
+                  {draft.length > 1600 && (
+                    <span className="absolute right-2.5 bottom-1.5 text-[10px] font-mono tabular-nums text-ink-muted">
+                      {draft.length}/{MAX_MESSAGE_LEN}
+                    </span>
+                  )}
+                </div>
+
+                {!editingMsg && !neonTheme && (
                   <button
                     type="button"
                     disabled={sending}
@@ -2360,28 +2397,39 @@ export function ChatThread({
                   >
                     <ImagePlus className="w-4 h-4" />
                   </button>
+                )}
+
+                {!editingMsg && (
                   <button
                     type="button"
                     disabled={sending}
                     onClick={() => void startRecording()}
                     aria-label="Record voice message"
                     title="Record voice message"
-                    className="h-11 w-11 rounded-lg border border-hairline-strong bg-surface-muted hover:bg-brand-tint hover:border-brand-border text-ink-secondary hover:text-brand-deep disabled:opacity-45 inline-flex items-center justify-center transition-colors shrink-0"
+                    className={
+                      neonTheme
+                        ? 'h-10 w-10 rounded-full text-[#00ffcc]/80 hover:text-[#00ffcc] hover:bg-[#00ffcc]/12 disabled:opacity-45 inline-flex items-center justify-center transition-colors shrink-0'
+                        : 'h-11 w-11 rounded-lg border border-hairline-strong bg-surface-muted hover:bg-brand-tint hover:border-brand-border text-ink-secondary hover:text-brand-deep disabled:opacity-45 inline-flex items-center justify-center transition-colors shrink-0'
+                    }
                   >
-                    <Mic className="w-4 h-4" />
+                    <Mic className={neonTheme ? 'w-[18px] h-[18px]' : 'w-4 h-4'} />
                   </button>
-                </>
-              )}
+                )}
 
-              <button
-                type="button"
-                disabled={sending || !draft.trim()}
-                onClick={() => void handleSubmit()}
-                className="h-11 px-4 rounded-lg bg-brand hover:bg-brand-strong disabled:opacity-45 disabled:cursor-not-allowed text-white text-sm font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
-              >
-                <Send className="w-4 h-4" />
-                <span className="hidden sm:inline">{editingMsg ? 'Save' : 'Send'}</span>
-              </button>
+                <button
+                  type="button"
+                  disabled={sending || !draft.trim()}
+                  onClick={() => void handleSubmit()}
+                  className={
+                    neonTheme
+                      ? 'neon-send-btn h-10 px-4 rounded-full disabled:cursor-not-allowed text-sm font-semibold font-mono inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0'
+                      : 'h-11 px-4 rounded-lg bg-brand hover:bg-brand-strong disabled:opacity-45 disabled:cursor-not-allowed text-white text-sm font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0'
+                  }
+                >
+                  <Send className="w-4 h-4" />
+                  <span className="hidden sm:inline">{editingMsg ? 'Save' : 'Send'}</span>
+                </button>
+              </div>
             </div>
           )}
         </div>

@@ -12,13 +12,18 @@ import {
   isCustomWallpaper,
   WALLPAPER_PRESETS,
 } from '../lib/wallpapers';
+import { MatrixRainCanvas } from './MatrixRainCanvas';
+
+const HACK_BACKDROP_URL = '/assets/aistudio/IMG_0418_f02db0f6.jpeg';
+const CYBERKING_BACKDROP_URL = '/assets/aistudio/IMG_0239_83a4d31c.jpeg';
 
 const BUNDLED_PRESET_IMAGES: Record<string, string> = {
+  matrix: HACK_BACKDROP_URL,
   courtyard: wallpaperCourtyard,
   coastal: wallpaperCoastal,
   dusk: wallpaperDusk,
   travertine: authStudioBackdrop,
-  cyberking: '/assets/aistudio/IMG_0239_83a4d31c.jpeg',
+  cyberking: CYBERKING_BACKDROP_URL,
 };
 
 const customWallpaperUrlCache = new Map<string, string>();
@@ -43,7 +48,11 @@ function loadAuthenticatedWallpaper(token: string, fileName: string): Promise<st
   return promise;
 }
 
-export function isWallpaperDark(value: string | null | undefined): boolean {
+export function isWallpaperDark(
+  value: string | null | undefined,
+  neonTheme = false,
+): boolean {
+  if (neonTheme) return true;
   if (isCustomWallpaper(value)) return true;
   return getWallpaperPreset(value).isDark;
 }
@@ -53,16 +62,28 @@ interface WallpaperBackdropProps {
   token?: string | null;
   /** Stronger contrast scrim for profile banners with overlaid text */
   variant?: 'chat' | 'banner';
+  /** When true (Neon Matrix theme), default chat backdrops show the hacking photo + live Matrix rain */
+  neonTheme?: boolean;
 }
 
 export function WallpaperBackdrop({
   wallpaper,
   token,
   variant = 'chat',
+  neonTheme = false,
 }: WallpaperBackdropProps) {
   const customFile = wallpaper ? extractCustomWallpaperFilename(wallpaper) : null;
   const preset = getWallpaperPreset(wallpaper);
-  const bundledUrl = preset.kind === 'photo' ? BUNDLED_PRESET_IMAGES[preset.id] : undefined;
+  const useNeonDefault = neonTheme && !customFile && preset.id === 'default';
+  const showMatrixRain =
+    Boolean(preset.matrixRain) ||
+    useNeonDefault ||
+    (neonTheme && !customFile && preset.id === 'cyberking');
+  const bundledUrl = useNeonDefault
+    ? HACK_BACKDROP_URL
+    : preset.kind === 'photo'
+      ? BUNDLED_PRESET_IMAGES[preset.id]
+      : undefined;
 
   const [customUrl, setCustomUrl] = useState<string | null>(() =>
     customFile ? (customWallpaperUrlCache.get(customFile) ?? null) : null,
@@ -97,18 +118,28 @@ export function WallpaperBackdrop({
   const scrimClass = customFile
     ? variant === 'banner'
       ? 'bg-[#0b1917]/40'
-      : 'bg-[#0b1917]/22'
-    : variant === 'banner'
-      ? preset.isDark
-        ? 'bg-[#091816]/35'
-        : 'bg-[#faf8f5]/20 dark:bg-[#091412]/50'
-      : (preset.scrimClass ?? '');
+      : neonTheme
+        ? 'bg-black/48'
+        : 'bg-[#0b1917]/22'
+    : useNeonDefault
+      ? variant === 'banner'
+        ? 'bg-black/58'
+        : 'bg-black/60'
+      : variant === 'banner'
+        ? preset.isDark
+          ? 'bg-[#091816]/35'
+          : 'bg-[#faf8f5]/20 dark:bg-[#091412]/50'
+        : (preset.scrimClass ?? '');
 
   return (
     <div
       aria-hidden="true"
       className={`absolute inset-0 pointer-events-none select-none overflow-hidden ${
-        customFile ? 'bg-[#1b2d2a]' : preset.surfaceClass
+        customFile
+          ? 'bg-[#1b2d2a]'
+          : useNeonDefault
+            ? 'bg-[#040908]'
+            : preset.surfaceClass
       }`}
     >
       {activeImageUrl && !imgFailed && (
@@ -121,6 +152,12 @@ export function WallpaperBackdrop({
         />
       )}
       {scrimClass && <div className={`absolute inset-0 ${scrimClass}`} />}
+      {showMatrixRain && (
+        <MatrixRainCanvas
+          fontSize={variant === 'banner' ? 12 : 14}
+          opacityClass={variant === 'banner' ? 'opacity-45' : 'opacity-50'}
+        />
+      )}
     </div>
   );
 }
@@ -194,6 +231,20 @@ export function WallpaperPicker({
                   referrerPolicy="no-referrer"
                   className="absolute inset-0 w-full h-full object-cover"
                 />
+              )}
+              {preset.matrixRain && (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-black/58 font-mono text-[8px] leading-[1.1] tracking-widest text-[#00ffcc]/80 p-1 overflow-hidden select-none"
+                >
+                  01A9F01C
+                  <br />
+                  10E4B109
+                  <br />
+                  0101FF0A
+                  <br />
+                  9C01A710
+                </div>
               )}
               <div
                 className={`absolute inset-x-0 bottom-0 px-1.5 py-0.5 text-[10px] font-medium truncate ${

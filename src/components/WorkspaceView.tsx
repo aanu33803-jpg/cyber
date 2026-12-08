@@ -13,6 +13,7 @@ import {
   Search,
   ShieldCheck,
   Sun,
+  Terminal,
   Users,
   Video,
 } from 'lucide-react';
@@ -52,6 +53,7 @@ import { GroupCallModal, IncomingGroupCallModal } from './GroupCallModal';
 import { InfoDrawer, type DrawerTarget } from './InfoDrawer';
 import { JoinGroupModal } from './JoinGroupModal';
 import { NewChatModal } from './NewChatModal';
+import { MatrixRainCanvas } from './MatrixRainCanvas';
 import { ProfileTabView } from './ProfileTabView';
 import { SecurityModal } from './SecurityModal';
 import { StatusComposerModal } from './StatusComposerModal';
@@ -64,8 +66,9 @@ type SidebarTab = 'chats' | 'groups' | 'profile' | 'calls';
 interface WorkspaceViewProps {
   token: string;
   user: UserSelf;
-  theme: 'light' | 'dark';
+  theme: 'light' | 'dark' | 'neon';
   onToggleTheme: () => void;
+  onSetTheme: (next: 'light' | 'dark' | 'neon') => void;
   pendingInviteCode: string | null;
   onClearPendingInvite: () => void;
   subscribeWs: (listener: (event: ServerWsEvent) => void) => () => void;
@@ -122,6 +125,7 @@ export function WorkspaceView({
   user,
   theme,
   onToggleTheme,
+  onSetTheme,
   pendingInviteCode,
   onClearPendingInvite,
   subscribeWs,
@@ -1484,7 +1488,11 @@ export function WorkspaceView({
               className="w-8 h-8 rounded-lg object-cover ring-1 ring-hairline shrink-0"
             />
             <div className="flex items-baseline gap-1.5 min-w-0">
-              <span className="font-display text-lg font-bold tracking-tight text-ink whitespace-nowrap">
+              <span
+                className={`font-display text-lg font-bold tracking-tight whitespace-nowrap ${
+                  theme === 'neon' ? 'neon-text-glow' : 'text-ink'
+                }`}
+              >
                 CyberKing
               </span>
               {sidebarTab !== 'chats' && (
@@ -1513,11 +1521,33 @@ export function WorkspaceView({
             <button
               type="button"
               onClick={onToggleTheme}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="h-9 w-9 rounded-lg hover:bg-canvas text-ink-secondary hover:text-ink inline-flex items-center justify-center transition-colors shrink-0"
+              aria-label={
+                theme === 'neon'
+                  ? 'Theme: Neon Matrix (click for Dark)'
+                  : theme === 'dark'
+                    ? 'Theme: Dark (click for Light)'
+                    : 'Theme: Light (click for Neon Matrix)'
+              }
+              title={
+                theme === 'neon'
+                  ? 'Theme: Neon Matrix · Switch to Dark'
+                  : theme === 'dark'
+                    ? 'Theme: Dark · Switch to Light'
+                    : 'Theme: Light · Switch to Neon Matrix'
+              }
+              className={`h-9 w-9 rounded-lg hover:bg-canvas inline-flex items-center justify-center transition-colors shrink-0 ${
+                theme === 'neon'
+                  ? 'text-[#00ffcc] hover:bg-[#00ffcc]/10'
+                  : 'text-ink-secondary hover:text-ink'
+              }`}
             >
-              {theme === 'dark' ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
+              {theme === 'neon' ? (
+                <Terminal className="w-[18px] h-[18px]" />
+              ) : theme === 'dark' ? (
+                <Sun className="w-[18px] h-[18px]" />
+              ) : (
+                <Moon className="w-[18px] h-[18px]" />
+              )}
             </button>
             {user.isAdmin && (
               <button
@@ -1586,9 +1616,7 @@ export function WorkspaceView({
               myStatusGroup={myStatusGroup}
               hasGroups={groupConversations.length > 0}
               adminAlertCount={adminAlertCount}
-              onSetTheme={(next) => {
-                if (next !== theme) onToggleTheme();
-              }}
+              onSetTheme={onSetTheme}
               onOpenAutoReply={() => setAutoReplyOpen(true)}
               onOpenSecurity={() => setSecurityOpen(true)}
               onOpenAdmin={() => {
@@ -2421,7 +2449,61 @@ export function WorkspaceView({
                 ? () => openStatusComposer(activeConversation.id)
                 : undefined
             }
+            neonTheme={theme === 'neon'}
           />
+        ) : theme === 'neon' ? (
+          <div className="relative flex-1 flex flex-col items-center justify-between overflow-hidden bg-[#040908] p-8">
+            <img
+              src="/assets/aistudio/IMG_0418_f02db0f6.jpeg"
+              alt=""
+              aria-hidden="true"
+              referrerPolicy="no-referrer"
+              className="absolute inset-0 w-full h-full object-cover object-center"
+            />
+            <div aria-hidden="true" className="absolute inset-0 bg-black/60" />
+            <MatrixRainCanvas opacityClass="opacity-55" />
+
+            <div />
+            <div className="relative z-10 max-w-md w-full text-center bg-[#0b1012]/88 backdrop-blur-md border border-[#00ffcc]/30 neon-panel-glow rounded-2xl p-8">
+              <h2 className="font-display text-xl font-bold neon-text-glow">
+                Select a conversation
+              </h2>
+              <p className="mt-2 text-sm text-ink-secondary leading-relaxed">
+                Choose a thread from the sidebar, start a private chat, or create a new group.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setNewChatOpen(true)}
+                  className="neon-send-btn h-10 px-4 rounded-lg text-sm font-semibold transition-all whitespace-nowrap"
+                >
+                  New chat
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMainMode('create-group')}
+                  className="h-10 px-4 rounded-lg border border-[#00ffcc]/35 bg-[#121212]/90 hover:bg-[#00ffcc]/10 text-[#e8fff9] text-sm font-medium transition-colors whitespace-nowrap"
+                >
+                  New group
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setJoinGroupOpen(true)}
+                  className="h-10 px-4 rounded-lg border border-[#00ffcc]/35 bg-[#121212]/90 hover:bg-[#00ffcc]/10 text-[#e8fff9] text-sm font-medium transition-colors whitespace-nowrap"
+                >
+                  Join via link
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setNewChatOpen(true)}
+              className="relative z-10 neon-chat-bar w-full max-w-xl px-6 py-3.5 text-center font-mono text-[15px] neon-text-glow hover:scale-[1.01] transition-transform"
+            >
+              Start a new encrypted chat...
+            </button>
+          </div>
         ) : (
           <div className="flex-1 flex items-center justify-center chat-canvas-pattern p-8">
             <div className="max-w-sm text-center bg-surface border border-hairline rounded-xl p-8">
